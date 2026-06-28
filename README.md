@@ -95,19 +95,54 @@ Every major decision in MIRA is verified by a dedicated subagent before the pipe
 
 ## Installation
 
+### Quick install (recommended)
+
+**Windows (PowerShell):**
 ```powershell
-# Windows (PowerShell): copy the mira skill to your global Claude directory
-Copy-Item -Path "path\to\mira" -Destination "$env:USERPROFILE\.claude\skills\mira" -Recurse -Force
+# Clone or download the repo, then run:
+.\install.ps1
 ```
 
+**Mac/Linux:**
 ```bash
-# Mac/Linux
-cp -r path/to/mira ~/.claude/skills/mira
+# Clone or download the repo, then run:
+chmod +x install.sh && ./install.sh
 ```
 
-**No other dependencies required.** The bundled articulate skill lives at `skills/articulate/SKILL.md` inside the mira directory. The system self-locates CLAUDE.md and the articulate skill at runtime using platform-specific path resolution. No external skill installations, no environment variables, no configuration files to edit.
+The install scripts perform a two-part copy:
+1. Skill files → `~/.claude/skills/mira/` (patterns, templates, docs, bundled articulate skill)
+2. Command files → `~/.claude/commands/mira/` (the 8 slash commands Claude Code registers)
 
-The commands register automatically with Claude Code because they live in `.claude/commands/mira/`. Once the skill directory is in place, `/mira:start` is available immediately in any Claude Code session.
+### Manual install
+
+Claude Code registers global slash commands from `~/.claude/commands/`, not from skill subdirectories. Both parts are required.
+
+**Windows (PowerShell):**
+```powershell
+# Part 1: copy skill files
+$src = "path\to\mira"
+Copy-Item -Path $src -Destination "$env:USERPROFILE\.claude\skills\mira" -Recurse -Force
+
+# Part 2: copy command files so Claude Code can find them
+$cmdSrc = "$src\.claude\commands\mira"
+$cmdDst = "$env:USERPROFILE\.claude\commands\mira"
+New-Item -ItemType Directory -Path $cmdDst -Force | Out-Null
+Copy-Item -Path "$cmdSrc\*" -Destination $cmdDst -Force
+```
+
+**Mac/Linux:**
+```bash
+# Part 1: copy skill files
+cp -r path/to/mira ~/.claude/skills/mira
+
+# Part 2: copy command files so Claude Code can find them
+mkdir -p ~/.claude/commands/mira
+cp path/to/mira/.claude/commands/mira/* ~/.claude/commands/mira/
+```
+
+Once both parts are in place, `/mira:start` and all other `/mira:*` commands are available in any Claude Code session.
+
+**No other dependencies required.** The bundled articulate skill lives at `skills/mira/skills/articulate/SKILL.md` inside the mira directory. The system self-locates CLAUDE.md and the articulate skill at runtime using platform-specific path resolution.
 
 ---
 
